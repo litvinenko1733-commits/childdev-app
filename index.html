@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Растём! Чек-лист развития 1-3 года</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #FBF6EF;
+    --card: #FFFFFF;
+    --sage: #7C9885;
+    --sage-light: #E4ECE6;
+    --terracotta: #E0764A;
+    --terracotta-light: #FBE7DD;
+    --ink: #3A3A3A;
+    --ink-soft: #8A8580;
+    --border: #ECE6DC;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    padding-bottom: 24px;
+  }
+
+  /* Header */
+  .header {
+    padding: 24px 20px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header-eyebrow {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sage);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+
+  .header h1 {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 26px;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .header p {
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+
+  /* Growth tracker - signature element */
+  .growth-card {
+    margin: 4px 20px 20px;
+    background: var(--card);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 2px 12px rgba(124, 152, 133, 0.08);
+    border: 1px solid var(--border);
+  }
+
+  .growth-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 14px;
+  }
+
+  .growth-label {
+    font-size: 13px;
+    color: var(--ink-soft);
+    font-weight: 500;
+  }
+
+  .growth-count {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--terracotta);
+  }
+
+  .growth-count span {
+    font-size: 14px;
+    color: var(--ink-soft);
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+  }
+
+  /* Sprout visual */
+  .sprout-track {
+    position: relative;
+    height: 64px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 4px;
+  }
+
+  .sprout-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .sprout-icon {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    opacity: 0.35;
+  }
+
+  .sprout-icon.active {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+
+  .sprout-icon svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .sprout-stage-label {
+    font-size: 10px;
+    color: var(--ink-soft);
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .sprout-stage.current .sprout-stage-label {
+    color: var(--terracotta);
+    font-weight: 600;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    padding: 0 20px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    flex-shrink: 0;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .tab.active {
+    background: var(--sage);
+    color: #fff;
+    border-color: var(--sage);
+  }
+
+  /* Section content */
+  .section {
+    padding: 0 20px;
+    display: none;
+  }
+
+  .section.active {
+    display: block;
+  }
+
+  .section-intro {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+
+  .category {
+    margin-bottom: 22px;
+  }
+
+  .category-title {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--sage);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .category-title::before {
+    content: '';
+    display: block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--sage);
+  }
+
+  .item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .item:active {
+    background: var(--sage-light);
+  }
+
+  .item.checked {
+    border-color: var(--sage);
+    background: var(--sage-light);
+  }
+
+  .checkbox {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+    margin-top: 1px;
+    background: #fff;
+  }
+
+  .item.checked .checkbox {
+    background: var(--sage);
+    border-color: var(--sage);
+  }
+
+  .checkbox svg {
+    width: 12px;
+    height: 12px;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  .item.checked .checkbox svg {
+    opacity: 1;
+  }
+
+  .item-text {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+
+  .item.checked .item-text {
+    color: var(--ink-soft);
+  }
+
+  /* Footer note */
+  .footer-note {
+    margin: 24px 20px 0;
+    padding: 16px;
+    background: var(--terracotta-light);
+    border-radius: 14px;
+    font-size: 12.5px;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  .footer-note strong {
+    color: var(--terracotta);
+  }
+
+  .reset-btn {
+    display: block;
+    margin: 16px 20px 0;
+    width: calc(100% - 40px);
+    padding: 13px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--ink-soft);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-eyebrow">1–3 года</div>
+  <h1>Чек-лист развития</h1>
+  <p>Ориентиры по навыкам — не диагноз, а повод понаблюдать и порадоваться успехам малыша.</p>
+</div>
+
+<div class="growth-card">
+  <div class="growth-header">
+    <span class="growth-label">Общий прогресс</span>
+    <span class="growth-count" id="growthCount">0<span> / 0</span></span>
+  </div>
+  <div class="sprout-track" id="sproutTrack"></div>
+</div>
+
+<div class="tabs" id="tabs"></div>
+
+<div id="sections"></div>
+
+<div class="footer-note">
+  <strong>Важно:</strong> каждый ребёнок развивается в своём темпе. Если несколько пунктов из своей возрастной группы пока не отмечены — это нормально. Если беспокойство сохраняется дольше пары месяцев, обсудите это с педиатром.
+</div>
+
+<button class="reset-btn" id="resetBtn">Сбросить все отметки</button>
+
+<script>
+const data = [
+  {
+    id: "12-15",
+    label: "12–15 мес",
+    intro: "Малыш делает первые осознанные шаги в самостоятельности — в движении, речи и общении.",
+    categories: [
+      {
+        title: "Движение",
+        items: [
+          "Ходит самостоятельно или держась за опору",
+          "Встаёт из положения сидя без помощи",
+          "Поднимает мелкие предметы двумя пальцами (щипковый захват)"
+        ]
+      },
+      {
+        title: "Речь и понимание",
+        items: [
+          "Говорит 1–3 простых слова («мама», «дай»)",
+          "Понимает простые просьбы («дай мяч», «иди сюда»)",
+          "Реагирует на своё имя"
+        ]
+      },
+      {
+        title: "Социальные навыки",
+        items: [
+          "Машет рукой на прощание",
+          "Показывает пальцем на интересующий предмет",
+          "Имитирует простые действия взрослых (хлопает, качает головой)"
+        ]
+      }
+    ]
+  },
+  {
+    id: "15-18",
+    label: "15–18 мес",
+    intro: "Растёт словарный запас, появляется больше самостоятельности в быту и играх.",
+    categories: [
+      {
+        title: "Движение",
+        items: [
+          "Уверенно ходит, может бежать",
+          "Поднимается по лестнице с поддержкой",
+          "Складывает 2–3 кубика в башенку"
+        ]
+      },
+      {
+        title: "Речь и понимание",
+        items: [
+          "Использует 5–10 слов",
+          "Выполняет простую двухшаговую инструкцию",
+          "Указывает на названную часть тела"
+        ]
+      },
+      {
+        title: "Бытовые навыки",
+        items: [
+          "Пытается есть ложкой самостоятельно",
+          "Пьёт из чашки без крышки",
+          "Помогает снимать с себя одежду"
+        ]
+      }
+    ]
+  },
+  {
+    id: "18-24",
+    label: "18–24 мес",
+    intro: "Ребёнок активно осваивает речь фразами, играет в ролевые игры и проявляет характер.",
+    categories: [
+      {
+        title: "Движение",
+        items: [
+          "Бегает, поднимается и спускается по лестнице",
+          "Пинает мяч ногой",
+          "Рисует каракули карандашом"
+        ]
+      },
+      {
+        title: "Речь и понимание",
+        items: [
+          "Составляет фразы из 2 слов («дай пить»)",
+          "Словарный запас от 20 слов",
+          "Называет несколько знакомых предметов на картинке"
+        ]
+      },
+      {
+        title: "Игра и социальные навыки",
+        items: [
+          "Играет в простые ролевые игры (кормит куклу)",
+          "Проявляет интерес к другим детям",
+          "Выражает протест словами или жестами, а не только плачем"
+        ]
+      }
+    ]
+  },
+  {
+    id: "24-30",
+    label: "24–30 мес",
+    intro: "Появляются более сложные фразы, развивается воображение и физическая ловкость.",
+    categories: [
+      {
+        title: "Движение",
+        items: [
+          "Прыгает на двух ногах",
+          "Держит карандаш пальцами (не кулаком)",
+          "Строит башню из 6+ кубиков"
+        ]
+      },
+      {
+        title: "Речь и понимание",
+        items: [
+          "Говорит предложениями из 3+ слов",
+          "Использует местоимения «я», «ты», «моё»",
+          "Отвечает на простые вопросы («что это?»)"
+        ]
+      },
+      {
+        title: "Самостоятельность",
+        items: [
+          "Сообщает о потребности в туалет (может проситься)",
+          "Самостоятельно надевает простую одежду",
+          "Моет и сушит руки с небольшой помощью"
+        ]
+      }
+    ]
+  },
+  {
+    id: "30-36",
+    label: "30–36 мес",
+    intro: "К 3 годам речь становится развёрнутой, появляются ранние социальные правила и игры по очереди.",
+    categories: [
+      {
+        title: "Движение",
+        items: [
+          "Поднимается по лестнице, чередуя ноги",
+          "Едет на трёхколёсном велосипеде, крутя педали",
+          "Копирует простые фигуры (круг, линия)"
+        ]
+      },
+      {
+        title: "Речь и понимание",
+        items: [
+          "Рассказывает о событиях из недавнего прошлого",
+          "Использует множественное число и время глаголов",
+          "Понятен для незнакомых людей большую часть времени"
+        ]
+      },
+      {
+        title: "Социальные навыки и игра",
+        items: [
+          "Играет рядом с другими детьми, иногда вместе",
+          "Соблюдает очередь в простой игре с поддержкой взрослого",
+          "Проявляет сочувствие (утешает плачущего)"
+        ]
+      }
+    ]
+  }
+];
+
+// Telegram theming
+if (window.Telegram?.WebApp) {
+  Telegram.WebApp.ready();
+  Telegram.WebApp.expand();
+}
+
+const STORAGE_KEY = "childdev_checklist_v1";
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveState(state) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+let state = loadState();
+let activeTab = data[0].id;
+
+const tabsEl = document.getElementById('tabs');
+const sectionsEl = document.getElementById('sections');
+const sproutTrack = document.getElementById('sproutTrack');
+const growthCount = document.getElementById('growthCount');
+
+const sproutSVGs = {
+  seed: `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="22" r="3" fill="#A98F6E"/><path d="M16 22 C16 16 16 12 16 9" stroke="#7C9885" stroke-width="2" stroke-linecap="round"/></svg>`,
+  sprout: `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="24" r="3" fill="#A98F6E"/><path d="M16 24 C16 18 16 14 16 8" stroke="#7C9885" stroke-width="2" stroke-linecap="round"/><path d="M16 12 C12 12 10 9 10 7 C13 7 16 9 16 12 Z" fill="#9BBFA3"/><path d="M16 16 C20 16 22 13 22 11 C19 11 16 13 16 16 Z" fill="#7C9885"/></svg>`,
+  plant: `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="22" width="4" height="6" rx="1" fill="#A98F6E"/><path d="M16 22 C16 14 16 9 16 5" stroke="#7C9885" stroke-width="2" stroke-linecap="round"/><path d="M16 9 C10 9 7 5 7 3 C12 3 16 6 16 9 Z" fill="#9BBFA3"/><path d="M16 13 C22 13 25 9 25 7 C20 7 16 9 16 13 Z" fill="#7C9885"/><path d="M16 17 C11 17 8 14 8 12 C12 12 16 14 16 17 Z" fill="#9BBFA3"/></svg>`,
+  flower: `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="22" width="4" height="6" rx="1" fill="#A98F6E"/><path d="M16 22 C16 14 16 9 16 6" stroke="#7C9885" stroke-width="2" stroke-linecap="round"/><path d="M16 16 C11 16 8 13 8 11 C12 11 16 13 16 16 Z" fill="#9BBFA3"/><path d="M16 19 C21 19 24 16 24 14 C20 14 16 16 16 19 Z" fill="#7C9885"/><circle cx="16" cy="6" r="3" fill="#E0764A"/><circle cx="12.5" cy="4" r="2.4" fill="#F4A983"/><circle cx="19.5" cy="4" r="2.4" fill="#F4A983"/><circle cx="12.5" cy="8" r="2.4" fill="#F4A983"/><circle cx="19.5" cy="8" r="2.4" fill="#F4A983"/><circle cx="16" cy="6" r="2" fill="#FCD55A"/></svg>`,
+  tree: `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="20" width="4" height="8" rx="1" fill="#A98F6E"/><circle cx="16" cy="13" r="10" fill="#9BBFA3"/><circle cx="11" cy="10" r="6" fill="#7C9885"/><circle cx="21" cy="10" r="6" fill="#7C9885"/><circle cx="16" cy="14" r="6" fill="#9BBFA3"/></svg>`
+};
+
+const stageOrder = ['seed', 'sprout', 'plant', 'flower', 'tree'];
+const stageLabels = ['Семечко', 'Росток', 'Рассада', 'Цветок', 'Дерево'];
+
+function getItemKey(sectionId, catIdx, itemIdx) {
+  return `${sectionId}__${catIdx}__${itemIdx}`;
+}
+
+function countTotalAndChecked() {
+  let total = 0, checked = 0;
+  data.forEach(section => {
+    section.categories.forEach((cat, catIdx) => {
+      cat.items.forEach((item, itemIdx) => {
+        total++;
+        if (state[getItemKey(section.id, catIdx, itemIdx)]) checked++;
+      });
+    });
+  });
+  return { total, checked };
+}
+
+function renderSprout() {
+  const { total, checked } = countTotalAndChecked();
+  const ratio = total ? checked / total : 0;
+  growthCount.innerHTML = `${checked}<span> / ${total}</span>`;
+
+  let currentStageIdx = Math.min(
+    stageOrder.length - 1,
+    Math.floor(ratio * stageOrder.length)
+  );
+  if (checked === total && total > 0) currentStageIdx = stageOrder.length - 1;
+  if (checked === 0) currentStageIdx = 0;
+
+  sproutTrack.innerHTML = '';
+  stageOrder.forEach((stage, idx) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'sprout-stage' + (idx === currentStageIdx ? ' current' : '');
+    const icon = document.createElement('div');
+    icon.className = 'sprout-icon' + (idx <= currentStageIdx ? ' active' : '');
+    icon.innerHTML = sproutSVGs[stage];
+    const label = document.createElement('div');
+    label.className = 'sprout-stage-label';
+    label.textContent = stageLabels[idx];
+    wrap.appendChild(icon);
+    wrap.appendChild(label);
+    sproutTrack.appendChild(wrap);
+  });
+}
+
+function renderTabs() {
+  tabsEl.innerHTML = '';
+  data.forEach(section => {
+    const tab = document.createElement('div');
+    tab.className = 'tab' + (section.id === activeTab ? ' active' : '');
+    tab.textContent = section.label;
+    tab.addEventListener('click', () => {
+      activeTab = section.id;
+      renderTabs();
+      renderSections();
+    });
+    tabsEl.appendChild(tab);
+  });
+}
+
+function renderSections() {
+  sectionsEl.innerHTML = '';
+  data.forEach(section => {
+    const sec = document.createElement('div');
+    sec.className = 'section' + (section.id === activeTab ? ' active' : '');
+
+    const intro = document.createElement('div');
+    intro.className = 'section-intro';
+    intro.textContent = section.intro;
+    sec.appendChild(intro);
+
+    section.categories.forEach((cat, catIdx) => {
+      const catEl = document.createElement('div');
+      catEl.className = 'category';
+
+      const title = document.createElement('div');
+      title.className = 'category-title';
+      title.textContent = cat.title;
+      catEl.appendChild(title);
+
+      cat.items.forEach((itemText, itemIdx) => {
+        const key = getItemKey(section.id, catIdx, itemIdx);
+        const checked = !!state[key];
+
+        const item = document.createElement('div');
+        item.className = 'item' + (checked ? ' checked' : '');
+
+        const checkbox = document.createElement('div');
+        checkbox.className = 'checkbox';
+        checkbox.innerHTML = `<svg viewBox="0 0 16 16" fill="none"><path d="M3 8L6.5 11.5L13 4" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+        const text = document.createElement('div');
+        text.className = 'item-text';
+        text.textContent = itemText;
+
+        item.appendChild(checkbox);
+        item.appendChild(text);
+
+        item.addEventListener('click', () => {
+          state[key] = !state[key];
+          saveState(state);
+          item.classList.toggle('checked');
+          renderSprout();
+          if (window.Telegram?.WebApp?.HapticFeedback) {
+            Telegram.WebApp.HapticFeedback.impactOccurred('light');
+          }
+        });
+
+        catEl.appendChild(item);
+      });
+
+      sec.appendChild(catEl);
+    });
+
+    sectionsEl.appendChild(sec);
+  });
+}
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (confirm('Сбросить все отметки? Это действие нельзя отменить.')) {
+    state = {};
+    saveState(state);
+    renderSections();
+    renderSprout();
+  }
+});
+
+renderTabs();
+renderSections();
+renderSprout();
+</script>
+
+</body>
+</html>
